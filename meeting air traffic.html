@@ -1,0 +1,2180 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>会议发言交通管制 · Meeting Air Traffic</title>
+  <style>
+    :root {
+      --canvas: #e8ece6;
+      --surface: #f5f5f0;
+      --card: #ffffff;
+      --card-soft: #f7f8f4;
+      --card-strong: #edf0ea;
+      --ink: #16211b;
+      --ink-soft: #536259;
+      --muted: #8d9991;
+      --line: #e1e5df;
+      --rail: #17211c;
+      --rail-soft: #26332c;
+      --lime: #d8f16a;
+      --lime-soft: #ecf8c1;
+      --mint: #6bce9a;
+      --mint-soft: #e3f4e8;
+      --peach: #f0b88f;
+      --peach-soft: #fbe5d3;
+      --blue: #9fc4ee;
+      --blue-soft: #ddebF9;
+      --deep: #183329;
+      --deep-2: #24483b;
+      --deep-ink: #f2f7f4;
+      --deep-muted: #a8c0b4;
+      --white: #fff;
+      --shadow: 0 24px 70px rgba(23, 37, 29, .13);
+      --shadow-soft: 0 10px 30px rgba(23, 37, 29, .08);
+      --radius-xl: 30px;
+      --radius-lg: 25px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --canvas: #0d120f;
+        --surface: #111814;
+        --card: #171f1b;
+        --card-soft: #202824;
+        --card-strong: #202924;
+        --ink: #f2f5f1;
+        --ink-soft: #b6c2bb;
+        --muted: #839189;
+        --line: #2b352f;
+        --rail: #090d0b;
+        --rail-soft: #1d2923;
+        --lime-soft: #29381f;
+        --mint-soft: #20352a;
+        --peach-soft: #3d2d21;
+        --blue-soft: #223343;
+        --deep: #21382e;
+        --deep-2: #2a4b3f;
+        --deep-ink: #f2f7f4;
+        --deep-muted: #a9c0b5;
+        --shadow: 0 30px 80px rgba(0, 0, 0, .36);
+        --shadow-soft: 0 12px 35px rgba(0, 0, 0, .24);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --canvas: #0d120f;
+      --surface: #111814;
+      --card: #171f1b;
+      --card-soft: #202824;
+      --card-strong: #202924;
+      --ink: #f2f5f1;
+      --ink-soft: #b6c2bb;
+      --muted: #839189;
+      --line: #2b352f;
+      --rail: #090d0b;
+      --rail-soft: #1d2923;
+      --lime-soft: #29381f;
+      --mint-soft: #20352a;
+      --peach-soft: #3d2d21;
+      --blue-soft: #223343;
+      --deep: #21382e;
+      --deep-2: #2a4b3f;
+      --deep-ink: #f2f7f4;
+      --deep-muted: #a9c0b5;
+      --shadow: 0 30px 80px rgba(0, 0, 0, .36);
+      --shadow-soft: 0 12px 35px rgba(0, 0, 0, .24);
+    }
+
+    :root[data-theme="light"] {
+      --canvas: #e8ece6;
+      --surface: #f5f5f0;
+      --card: #ffffff;
+      --card-soft: #f7f8f4;
+      --card-strong: #edf0ea;
+      --ink: #16211b;
+      --ink-soft: #536259;
+      --muted: #8d9991;
+      --line: #e1e5df;
+      --rail: #17211c;
+      --rail-soft: #26332c;
+      --lime-soft: #ecf8c1;
+      --mint-soft: #e3f4e8;
+      --peach-soft: #fbe5d3;
+      --blue-soft: #ddebF9;
+      --deep: #183329;
+      --deep-2: #24483b;
+      --deep-ink: #f2f7f4;
+      --deep-muted: #a8c0b4;
+      --shadow: 0 24px 70px rgba(23, 37, 29, .13);
+      --shadow-soft: 0 10px 30px rgba(23, 37, 29, .08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 8%, color-mix(in srgb, var(--mint) 20%, transparent) 0, transparent 26%),
+        radial-gradient(circle at 88% 82%, color-mix(in srgb, var(--lime) 18%, transparent) 0, transparent 28%),
+        var(--canvas);
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      line-height: 1.4;
+      transition: color .24s ease, background-color .24s ease;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, [tabindex]:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--lime) 76%, white);
+      outline-offset: 3px;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .viewport {
+      width: min(100%, 1500px);
+      margin: 0 auto;
+      padding: 36px;
+    }
+    .app {
+      position: relative;
+      display: grid;
+      grid-template-columns: 82px minmax(0, 1fr);
+      min-height: 1000px;
+      overflow: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 92% 4%, color-mix(in srgb, var(--lime) 8%, transparent), transparent 25%),
+        var(--surface);
+      border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      transition: color .24s ease, background-color .24s ease, border-color .24s ease;
+    }
+
+    .rail {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding: 22px 0;
+      color: #9ba9a1;
+      background: var(--rail);
+    }
+    .brand {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      color: #152119;
+      background: var(--lime);
+      border-radius: 13px;
+      font-size: 26px;
+      font-weight: 400;
+      line-height: 1;
+    }
+    .rail-nav {
+      display: grid;
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .rail-btn {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      color: #9ba9a1;
+      background: transparent;
+      border: 0;
+      border-radius: 13px;
+      transition: transform .18s ease, background .18s ease, color .18s ease;
+    }
+    .rail-btn:hover { transform: translateY(-1px); color: #ecf2ee; background: #202b25; }
+    .rail-btn.active { color: #eef4ef; background: var(--rail-soft); }
+    .rail-btn svg { width: 20px; height: 20px; }
+    .rail-tooltip {
+      position: absolute;
+      left: 65px;
+      z-index: 12;
+      width: 202px;
+      padding: 12px 14px;
+      color: #eef4ef;
+      background: #17211c;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 14px;
+      box-shadow: 0 14px 35px rgba(0,0,0,.24);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(-5px);
+      transition: opacity .16s ease, transform .16s ease, visibility .16s ease;
+      pointer-events: none;
+    }
+    .rail-tooltip.show { opacity: 1; visibility: visible; transform: translateX(0); }
+    .rail-tooltip strong { display: block; font-size: 11px; }
+    .rail-tooltip span { display: block; margin-top: 4px; color: #aab9b0; font-size: 9px; line-height: 1.55; }
+    .rail-spacer { flex: 1; }
+    .rail-profile {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      color: #25332b;
+      background: linear-gradient(145deg, #d8e1db, #aebdb4);
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .workspace {
+      min-width: 0;
+      padding: 30px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-height: 74px;
+      padding: 12px 14px 12px 18px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+    }
+    .live-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 230px;
+    }
+    .live-dot {
+      position: relative;
+      width: 16px;
+      height: 16px;
+      flex: 0 0 auto;
+      background: var(--mint);
+      border-radius: 50%;
+    }
+    .live-dot::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      background: var(--card);
+      border-radius: inherit;
+    }
+    .eyebrow {
+      margin: 0;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .meeting-name {
+      display: block;
+      margin-top: 1px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .status-time {
+      color: var(--muted);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .status-sep { width: 3px; height: 3px; background: var(--muted); border-radius: 50%; }
+    .topbar-spacer { flex: 1; }
+    .avatar-stack {
+      display: flex;
+      align-items: center;
+      padding: 3px 7px 3px 12px;
+      background: transparent;
+      border: 0;
+      border-radius: 13px;
+      transition: background .18s ease;
+    }
+    .avatar-stack:hover { background: var(--card-strong); }
+    .mini-avatar-group { display: flex; align-items: center; }
+    .mini-avatar {
+      display: grid;
+      place-items: center;
+      width: 35px;
+      height: 35px;
+      margin-left: -8px;
+      overflow: hidden;
+      color: #28352e;
+      border: 3px solid var(--card);
+      border-radius: 50%;
+      font-size: 9px;
+      font-weight: 800;
+    }
+    .mini-avatar:nth-child(1) { background: linear-gradient(145deg, #9bc8ff, #6e91d9); }
+    .mini-avatar:nth-child(2) { background: linear-gradient(145deg, #f5c3a0, #d88773); }
+    .mini-avatar:nth-child(3) { background: linear-gradient(145deg, #e0f599, #93c86b); }
+    .mini-avatar:nth-child(4) { color: var(--muted); background: var(--card-strong); }
+    .people-edit {
+      display: grid;
+      place-items: center;
+      width: 27px;
+      height: 27px;
+      margin-left: 5px;
+      color: var(--muted);
+      background: var(--card-strong);
+      border-radius: 9px;
+    }
+    .people-edit svg { width: 13px; height: 13px; }
+    .icon-btn {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      color: var(--ink-soft);
+      background: var(--card-strong);
+      border: 0;
+      border-radius: 15px;
+      transition: transform .18s ease, background .18s ease;
+    }
+    .icon-btn:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--card-strong) 75%, var(--lime) 25%); }
+    .icon-btn svg { width: 20px; height: 20px; }
+    .end-btn {
+      min-width: 118px;
+      height: 48px;
+      padding: 0 20px;
+      color: #fff;
+      background: var(--ink);
+      border: 0;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: transform .18s ease, opacity .18s ease;
+    }
+    :root[data-theme="dark"] .end-btn,
+    :root:not([data-theme="light"]) .end-btn {
+      color: #142019;
+      background: var(--lime);
+    }
+    :root[data-theme="light"] .end-btn { color: #fff; background: var(--ink); }
+    .end-btn:hover { transform: translateY(-1px); opacity: .9; }
+
+    .hero {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+      padding: 28px 2px 24px;
+    }
+    .hero-copy { max-width: 730px; }
+    .state-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 27px;
+      padding: 0 12px;
+      color: color-mix(in srgb, var(--ink-soft) 78%, var(--mint) 22%);
+      background: var(--mint-soft);
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 750;
+      letter-spacing: .06em;
+    }
+    .state-label::before { content: ""; width: 6px; height: 6px; background: var(--mint); border-radius: 50%; }
+    h1 {
+      margin: 13px 0 0;
+      font-size: clamp(30px, 3vw, 38px);
+      line-height: 1.08;
+      letter-spacing: -.04em;
+    }
+    .health-badge {
+      display: grid;
+      grid-template-columns: 30px 1fr;
+      align-items: center;
+      gap: 10px;
+      min-width: 232px;
+      padding: 10px 16px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 17px;
+    }
+    .health-icon {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      color: #587a43;
+      background: var(--lime-soft);
+      border-radius: 50%;
+    }
+    .health-icon svg { width: 15px; height: 15px; }
+    .health-badge strong { display: block; font-size: 11px; }
+    .health-badge small { display: block; margin-top: 2px; color: var(--muted); font-size: 9px; }
+
+    .dashboard-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1.76fr) minmax(360px, 1fr);
+      gap: 20px;
+    }
+    .card {
+      min-width: 0;
+      padding: 24px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 1px 0 rgba(255,255,255,.2) inset;
+      transition: color .24s ease, background-color .24s ease, border-color .24s ease;
+    }
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .card-title { margin: 0; font-size: 15px; font-weight: 750; }
+    .card-kicker {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 750;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .soft-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 28px;
+      padding: 0 12px;
+      color: color-mix(in srgb, var(--ink-soft) 80%, var(--lime) 20%);
+      background: var(--mint-soft);
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    button.soft-tag { border: 0; cursor: pointer; }
+    button.soft-tag:hover { filter: brightness(.98); }
+    .weather-card { min-height: 326px; }
+    .weather-card { position: relative; }
+    .status-help {
+      position: absolute;
+      top: 57px;
+      right: 24px;
+      z-index: 6;
+      width: min(330px, calc(100% - 48px));
+      padding: 15px 16px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow-soft);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity .16s ease, transform .16s ease, visibility .16s ease;
+    }
+    .status-help.show { opacity: 1; visibility: visible; transform: translateY(0); }
+    .status-help strong { display: block; font-size: 10px; }
+    .status-help p { margin: 5px 0 0; color: var(--muted); font-size: 9px; line-height: 1.55; }
+    .status-scale {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 9px;
+    }
+    .status-scale span {
+      padding: 4px 7px;
+      color: var(--ink-soft);
+      background: var(--card-strong);
+      border-radius: 7px;
+      font-size: 8px;
+    }
+    .weather-body {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      align-items: center;
+      gap: 16px;
+      margin-top: 22px;
+    }
+    .gauge-wrap { display: grid; place-items: center; }
+    .gauge {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 188px;
+      aspect-ratio: 1;
+      background: conic-gradient(var(--mint) 0 59%, var(--lime) 59% 82%, var(--peach) 82% 92%, color-mix(in srgb, var(--line) 80%, transparent) 92%);
+      border-radius: 50%;
+      box-shadow: 0 12px 30px color-mix(in srgb, var(--mint) 14%, transparent);
+    }
+    .gauge::before {
+      content: "";
+      position: absolute;
+      inset: 18px;
+      background: var(--card);
+      border-radius: inherit;
+    }
+    .gauge-content { position: relative; z-index: 1; text-align: center; }
+    .gauge-value { display: block; font-size: 34px; font-weight: 800; letter-spacing: -.04em; }
+    .gauge-label { display: block; margin-top: -2px; color: var(--muted); font-size: 10px; }
+    .gauge-state {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 5px 10px;
+      color: color-mix(in srgb, var(--ink-soft) 70%, var(--mint) 30%);
+      background: var(--mint-soft);
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 650;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .metric {
+      min-height: 82px;
+      padding: 14px 15px;
+      background: var(--card-soft);
+      border-radius: 18px;
+    }
+    .metric-label { color: var(--muted); font-size: 9px; }
+    .metric-value { display: inline-block; margin-top: 8px; font-size: 25px; font-weight: 800; letter-spacing: -.04em; }
+    .metric-unit { margin-left: 4px; color: var(--muted); font-size: 9px; }
+    .metric-foot { display: flex; align-items: center; justify-content: space-between; }
+    .metric-symbol {
+      display: grid;
+      place-items: center;
+      width: 25px;
+      height: 25px;
+      color: var(--mint);
+      background: var(--mint-soft);
+      border-radius: 50%;
+      font-size: 13px;
+    }
+    .rhythm-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 9px;
+    }
+    .rhythm {
+      display: flex;
+      gap: 4px;
+      height: 15px;
+      margin-top: 8px;
+    }
+    .rhythm span { flex: var(--flex); background: var(--color); border-radius: 999px; animation: grow .9s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes grow { from { transform: scaleX(.35); opacity: .2; transform-origin: left; } }
+    .rhythm-note { margin: 8px 0 0; color: var(--muted); font-size: 9px; }
+    .inline-action {
+      padding: 2px 6px;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      font-size: 8px;
+    }
+    .inline-action:hover { color: var(--ink); background: var(--card-strong); }
+
+    .host-card {
+      position: relative;
+      min-height: 326px;
+      overflow: hidden;
+      color: var(--deep-ink);
+      background: var(--deep);
+      border-color: transparent;
+    }
+    .host-orbit {
+      position: absolute;
+      top: -18px;
+      right: -25px;
+      width: 225px;
+      height: 225px;
+      pointer-events: none;
+    }
+    .host-orbit span {
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(160, 203, 184, .18);
+      border-radius: 50%;
+    }
+    .host-orbit span:nth-child(2) { inset: 34px; }
+    .host-orbit span:nth-child(3) {
+      inset: 68px;
+      background: var(--lime);
+      border: 0;
+      box-shadow: 0 0 0 24px rgba(216, 241, 106, .06);
+    }
+    .host-orbit::before,
+    .host-orbit::after {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      background: var(--deep);
+      border-radius: 999px;
+    }
+    .host-orbit::before { width: 32px; height: 3px; top: 111px; left: 96px; }
+    .host-orbit::after { width: 3px; height: 32px; top: 96px; left: 111px; }
+    .host-content { position: relative; z-index: 1; }
+    .host-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 29px;
+      padding: 0 12px;
+      color: #d4e8de;
+      background: rgba(255,255,255,.055);
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .host-label::before { content: ""; width: 7px; height: 7px; background: var(--lime); border-radius: 50%; }
+    .host-card h2 {
+      max-width: 300px;
+      margin: 22px 0 8px;
+      font-size: 24px;
+      line-height: 1.25;
+      letter-spacing: -.025em;
+    }
+    .host-card p { max-width: 290px; margin: 0; color: var(--deep-muted); font-size: 11px; }
+    .privacy-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 17px;
+      padding: 8px 12px;
+      color: #c5d6ce;
+      background: rgba(255,255,255,.055);
+      border-radius: 11px;
+      font-size: 9px;
+    }
+    .privacy-chip::before { content: ""; width: 7px; height: 7px; background: var(--peach); border-radius: 50%; }
+    .host-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .host-actions button {
+      min-height: 48px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 15px;
+      font-size: 11px;
+      font-weight: 700;
+      transition: transform .18s ease, opacity .18s ease, background .18s ease;
+    }
+    .host-actions button:hover { transform: translateY(-1px); }
+    .host-primary { color: var(--deep); background: var(--lime); }
+    .host-secondary { color: #d8e6df; background: var(--deep-2); }
+    .host-foot {
+      margin-top: 14px;
+      padding-top: 10px;
+      color: #819d91;
+      border-top: 1px solid rgba(255,255,255,.08);
+      font-size: 8.5px;
+    }
+    .cue-resolved {
+      display: none;
+      min-height: 326px;
+      align-items: center;
+      justify-content: center;
+    }
+    .cue-resolved-inner { max-width: 300px; text-align: center; }
+    .cue-resolved-icon {
+      display: grid;
+      place-items: center;
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 18px;
+      color: var(--deep);
+      background: var(--lime);
+      border-radius: 24px;
+      font-size: 32px;
+    }
+    .cue-resolved h2 { margin: 0 0 8px; font-size: 22px; }
+    .cue-resolved p { margin: 0; color: var(--deep-muted); font-size: 11px; }
+    .cue-resolved button { margin-top: 18px; }
+
+    .dashboard-bottom {
+      display: grid;
+      grid-template-columns: minmax(0, 1.17fr) minmax(210px, .55fr) minmax(0, 1fr);
+      gap: 20px;
+      margin-top: 20px;
+    }
+    .room-card, .floor-card, .unheard-card { min-height: 320px; }
+    .room-card { padding: 22px 24px 17px; }
+    .room-sub { color: var(--muted); font-size: 9px; }
+    .people-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px 20px;
+      margin-top: 18px;
+      max-height: 250px;
+      overflow: auto;
+      padding-right: 2px;
+    }
+    .person {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) 8px;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .avatar {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      overflow: hidden;
+      background: var(--gradient);
+      border-radius: 50%;
+      isolation: isolate;
+    }
+    .avatar::before {
+      content: "";
+      position: absolute;
+      top: 9px;
+      left: 14px;
+      width: 14px;
+      height: 14px;
+      background: rgba(255,255,255,.8);
+      border-radius: 50%;
+    }
+    .avatar::after {
+      content: "";
+      position: absolute;
+      left: 8px;
+      bottom: -9px;
+      width: 26px;
+      height: 27px;
+      background: rgba(255,255,255,.8);
+      border-radius: 50% 50% 24% 24%;
+    }
+    .person-copy { min-width: 0; }
+    .person-copy strong { display: block; font-size: 10.5px; }
+    .person-copy span { display: block; margin-top: 1px; overflow: hidden; color: var(--muted); font-size: 8.5px; text-overflow: ellipsis; white-space: nowrap; }
+    .presence { display: block; width: 7px; height: 7px; justify-self: end; background: var(--mint); border-radius: 50%; }
+    .presence.quiet { background: var(--peach); }
+    .presence.has-idea { background: var(--lime); box-shadow: 0 0 0 4px color-mix(in srgb, var(--lime) 15%, transparent); }
+    .room-note {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 18px;
+      padding-top: 13px;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      font-size: 8.5px;
+    }
+    .room-note::before { content: "○"; font-size: 10px; }
+
+    .floor-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, var(--lime-soft), var(--lime));
+      border-color: transparent;
+    }
+    .floor-card::after {
+      content: "";
+      position: absolute;
+      top: -45px;
+      right: -45px;
+      width: 150px;
+      height: 150px;
+      background: rgba(255,255,255,.22);
+      border-radius: 50%;
+    }
+    .floor-content { position: relative; z-index: 1; }
+    .floor-card .card-kicker { color: color-mix(in srgb, var(--ink-soft) 65%, #587043 35%); }
+    .floor-card h2 { margin: 22px 0 10px; font-size: 24px; line-height: 1.17; letter-spacing: -.035em; }
+    .floor-card p { margin: 0; color: color-mix(in srgb, var(--ink-soft) 80%, #6a7c53 20%); font-size: 10px; }
+    .floor-primary {
+      width: 100%;
+      height: 54px;
+      margin-top: 32px;
+      color: #eafb9b;
+      background: var(--ink);
+      border: 0;
+      border-radius: 17px;
+      font-size: 11.5px;
+      font-weight: 750;
+      transition: transform .18s ease, opacity .18s ease;
+    }
+    .floor-primary:hover { transform: translateY(-1px); opacity: .92; }
+    :root[data-theme="dark"] .floor-primary,
+    :root:not([data-theme="light"]) .floor-primary { color: #16211b; background: var(--lime); border: 1px solid rgba(20,32,24,.15); }
+    :root[data-theme="light"] .floor-primary { color: #edf99c; background: #17221c; }
+    .floor-secondary {
+      width: 100%;
+      height: 32px;
+      margin-top: 10px;
+      color: color-mix(in srgb, var(--ink-soft) 80%, #587043 20%);
+      background: rgba(255,255,255,.27);
+      border: 0;
+      border-radius: 11px;
+      font-size: 9px;
+    }
+
+    .unheard-card { padding: 22px 24px 18px; }
+    .count-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 27px;
+      padding: 0 11px;
+      color: color-mix(in srgb, var(--ink-soft) 55%, #ad763a 45%);
+      background: var(--peach-soft);
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 700;
+    }
+    .idea-list { display: grid; gap: 10px; margin-top: 17px; max-height: 205px; overflow: auto; padding-right: 2px; }
+    .idea {
+      display: block;
+      min-height: 52px;
+      padding: 0;
+      background: var(--card-soft);
+      border: 1px solid transparent;
+      border-radius: 15px;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+    .idea:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--line) 65%, var(--lime) 35%); }
+    .idea-summary {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr) 18px;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      min-height: 52px;
+      padding: 9px 11px;
+      color: inherit;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-radius: inherit;
+    }
+    .idea-icon {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      color: var(--idea-ink);
+      background: var(--idea-bg);
+      border-radius: 10px;
+      font-size: 19px;
+      line-height: 1;
+    }
+    .idea strong { display: block; font-size: 9.5px; font-weight: 650; }
+    .idea small { display: block; margin-top: 3px; color: var(--muted); font-size: 8px; }
+    .idea-arrow {
+      display: grid;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      font-size: 18px;
+    }
+    .idea.given { background: var(--mint-soft); border-color: color-mix(in srgb, var(--mint) 36%, transparent); }
+    .idea.given small { color: color-mix(in srgb, var(--mint) 55%, var(--ink-soft)); font-weight: 700; }
+    .idea-detail {
+      display: none;
+      padding: 0 12px 12px 54px;
+    }
+    .idea.open .idea-detail { display: block; }
+    .idea.open { border-color: color-mix(in srgb, var(--line) 70%, var(--mint) 30%); background: color-mix(in srgb, var(--card-soft) 90%, var(--mint-soft) 10%); }
+    .idea-detail p { margin: 0; color: var(--ink-soft); font-size: 9px; line-height: 1.65; white-space: pre-wrap; }
+    .idea-detail-actions { display: flex; align-items: center; gap: 8px; margin-top: 9px; }
+    .give-time {
+      padding: 6px 9px;
+      color: var(--ink);
+      background: var(--mint-soft);
+      border: 0;
+      border-radius: 8px;
+      font-size: 8px;
+      font-weight: 700;
+    }
+    .idea-detail-actions span { color: var(--muted); font-size: 8px; }
+    .idea-arrow { transition: transform .18s ease; }
+    .idea.open .idea-arrow { transform: rotate(90deg); }
+    .unheard-cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      height: 42px;
+      margin-top: 12px;
+      color: var(--ink);
+      background: var(--mint-soft);
+      border: 1px dashed color-mix(in srgb, var(--mint) 65%, var(--line));
+      border-radius: 13px;
+      font-size: 9px;
+      font-weight: 700;
+    }
+    .unheard-head-actions { display: flex; align-items: center; gap: 7px; }
+    .add-idea-btn {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      color: #354626;
+      background: var(--lime);
+      border: 0;
+      border-radius: 10px;
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .privacy-strip {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 38px;
+      margin-top: 20px;
+      padding: 0 18px;
+      color: var(--muted);
+      background: var(--card-strong);
+      border-radius: 14px;
+      font-size: 9px;
+    }
+    .privacy-strip svg { width: 15px; height: 15px; flex: 0 0 auto; }
+    .privacy-strip .strip-spacer { flex: 1; }
+    .receipt-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0;
+      color: var(--ink-soft);
+      background: transparent;
+      border: 0;
+      font-size: 9px;
+      font-weight: 650;
+    }
+    .receipt-link::before { content: ""; width: 6px; height: 6px; background: var(--lime); border-radius: 50%; }
+
+    .sheet-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: grid;
+      align-items: stretch;
+      justify-items: end;
+      padding: 18px;
+      background: rgba(8, 16, 12, .36);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .22s ease, visibility .22s ease;
+    }
+    .sheet-layer.open { opacity: 1; visibility: visible; }
+    .sheet-panel {
+      width: min(430px, 100%);
+      height: calc(100vh - 36px);
+      overflow: auto;
+      padding: 26px;
+      color: var(--ink);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      box-shadow: 0 34px 90px rgba(0,0,0,.3);
+      transform: translateX(16px);
+      transition: transform .25s cubic-bezier(.2,.8,.2,1);
+    }
+    .sheet-layer.open .sheet-panel { transform: translateX(0); }
+    .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .sheet-head h2 { margin: 0; font-size: 22px; letter-spacing: -.03em; }
+    .sheet-head p { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
+    .sheet-close {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      flex: 0 0 auto;
+      color: var(--ink-soft);
+      background: var(--card-strong);
+      border: 0;
+      border-radius: 12px;
+      font-size: 19px;
+    }
+    .participant-summary {
+      display: flex;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .participant-summary span {
+      padding: 7px 10px;
+      color: var(--ink-soft);
+      background: var(--card-strong);
+      border-radius: 10px;
+      font-size: 9px;
+    }
+    .participant-list { display: grid; gap: 8px; margin-top: 18px; }
+    .participant-row {
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 11px;
+      padding: 10px;
+      background: var(--card-soft);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    .participant-row.is-away { opacity: .6; }
+    .participant-row .avatar { width: 40px; height: 40px; }
+    .participant-row strong { display: block; font-size: 10.5px; }
+    .participant-row small { display: block; margin-top: 2px; color: var(--muted); font-size: 8.5px; }
+    .participant-toggle {
+      min-width: 62px;
+      height: 31px;
+      color: var(--ink-soft);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 8.5px;
+      font-weight: 700;
+    }
+    .participant-toggle.leave { color: #a47145; background: var(--peach-soft); border-color: transparent; }
+    .participant-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 16px; }
+    .field {
+      width: 100%;
+      color: var(--ink);
+      background: var(--card-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      outline: none;
+    }
+    .field:focus { border-color: var(--mint); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mint) 18%, transparent); }
+    .participant-form .field { height: 42px; padding: 0 12px; }
+    .participant-form button {
+      height: 42px;
+      padding: 0 15px;
+      color: #19261e;
+      background: var(--lime);
+      border: 0;
+      border-radius: 12px;
+      font-size: 9px;
+      font-weight: 750;
+    }
+    .drawer-note {
+      margin: 16px 0 0;
+      padding-top: 14px;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      font-size: 8.5px;
+      line-height: 1.65;
+    }
+    .idea-form { display: grid; gap: 16px; margin-top: 24px; }
+    .form-group label { display: block; margin-bottom: 7px; font-size: 10px; font-weight: 700; }
+    .form-group small { display: block; margin-top: 6px; color: var(--muted); font-size: 8.5px; }
+    .form-group textarea {
+      padding: 11px 12px;
+      resize: vertical;
+      font-size: 11px;
+      line-height: 1.55;
+    }
+    .form-group textarea[name="summary"] { min-height: 78px; }
+    .form-group textarea[name="detail"] { min-height: 138px; }
+    .idea-form-actions { display: flex; gap: 9px; justify-content: flex-end; margin-top: 2px; }
+    .idea-form-actions button {
+      min-width: 102px;
+      height: 43px;
+      border: 0;
+      border-radius: 13px;
+      font-size: 9.5px;
+      font-weight: 700;
+    }
+    .cancel-btn { color: var(--ink-soft); background: var(--card-strong); }
+    .submit-btn { color: #18251c; background: var(--lime); }
+
+    .receipt-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      background: rgba(8, 16, 12, .48);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .24s ease, visibility .24s ease;
+    }
+    .receipt-layer.open { opacity: 1; visibility: visible; }
+    .receipt {
+      position: relative;
+      width: min(900px, 100%);
+      max-height: calc(100vh - 56px);
+      overflow: auto;
+      padding: 38px 40px 32px;
+      color: #17221c;
+      background:
+        radial-gradient(circle at 92% 3%, rgba(217, 239, 226, .9), transparent 24%),
+        linear-gradient(145deg, #f9f9f5, #edf0e9);
+      border: 1px solid rgba(255,255,255,.6);
+      border-radius: 32px;
+      box-shadow: 0 40px 110px rgba(0,0,0,.35);
+      transform: translateY(12px) scale(.985);
+      transition: transform .28s cubic-bezier(.2,.8,.2,1);
+    }
+    .receipt-layer.open .receipt { transform: translateY(0) scale(1); }
+    .receipt::before,
+    .receipt::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      border-radius: 50%;
+    }
+    .receipt::before { width: 210px; height: 210px; top: 34px; right: 40px; background: rgba(228,242,194,.72); }
+    .receipt::after { width: 130px; height: 130px; top: 120px; right: 118px; background: rgba(216,239,226,.84); }
+    .receipt-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      color: #6f7e75;
+      background: rgba(255,255,255,.6);
+      border: 1px solid #e1e5df;
+      border-radius: 13px;
+      font-size: 20px;
+    }
+    .receipt-head { position: relative; z-index: 1; }
+    .receipt-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      color: #617a53;
+      background: #e6f3d5;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 750;
+    }
+    .receipt-kicker::before { content: "✓"; }
+    .receipt h2 { margin: 18px 0 4px; font-size: 34px; line-height: 1.1; letter-spacing: -.04em; }
+    .receipt-sub { color: #98a39c; font-size: 9px; font-weight: 750; letter-spacing: .14em; }
+    .receipt-meta { margin: 14px 0 0; color: #6f7e75; font-size: 11px; }
+    .receipt-meta span { display: block; margin-top: 3px; }
+    .receipt-rule { height: 1px; margin: 22px 0 24px; background: #e0e5df; }
+    .receipt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .receipt-card {
+      min-height: 282px;
+      padding: 22px;
+      background: rgba(255,255,255,.82);
+      border: 1px solid #e7eae5;
+      border-radius: 24px;
+    }
+    .receipt-card h3 { margin: 0; font-size: 14px; }
+    .receipt-card .subtle { margin: 4px 0 0; color: #97a29b; font-size: 9px; }
+    .receipt-scan { display: grid; grid-template-columns: 190px 1fr; align-items: center; gap: 18px; margin-top: 18px; }
+    .mini-gauge {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 170px;
+      aspect-ratio: 1;
+      background: conic-gradient(var(--mint) 0 57%, var(--lime) 57% 81%, var(--peach) 81% 92%, #edf0eb 92%);
+      border-radius: 50%;
+    }
+    .mini-gauge::before { content: ""; position: absolute; inset: 17px; background: #fff; border-radius: inherit; }
+    .mini-gauge-content { position: relative; text-align: center; }
+    .mini-gauge-content strong { display: block; font-size: 30px; letter-spacing: -.04em; }
+    .mini-gauge-content span { color: #7d8981; font-size: 9px; }
+    .receipt-legend { display: grid; gap: 10px; color: #708077; font-size: 9px; }
+    .receipt-legend span { display: flex; align-items: center; gap: 8px; }
+    .receipt-legend i { width: 8px; height: 8px; background: var(--dot); border-radius: 50%; }
+    .receipt-chip { margin-top: 10px; padding: 7px 9px; color: #668057; background: #f1f6ea; border-radius: 8px; font-size: 8px; font-weight: 650; }
+    .weather-receipt {
+      position: relative;
+      overflow: hidden;
+      color: #f0f5f1;
+      background: #183329;
+      border-color: transparent;
+    }
+    .weather-receipt::after {
+      content: "";
+      position: absolute;
+      top: -20px;
+      right: -20px;
+      width: 180px;
+      height: 180px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 35px #24483c, inset 0 0 0 70px #183329;
+    }
+    .weather-receipt > * { position: relative; z-index: 1; }
+    .weather-receipt .subtle { color: #a8c0b4; }
+    .weather-receipt h3 { margin-top: 36px; font-size: 24px; }
+    .weather-receipt .receipt-quote { margin-top: 24px; padding-top: 14px; border-top: 1px solid #2d4c41; }
+    .weather-receipt .receipt-quote strong { display: block; font-size: 12px; }
+    .weather-receipt .receipt-quote span { display: block; margin-top: 5px; color: #a5bbaf; font-size: 9px; }
+    .flow-title { display: flex; align-items: center; justify-content: space-between; margin-top: 24px; font-size: 12px; font-weight: 750; }
+    .flow-title small { color: var(--muted); font-size: 8px; font-weight: 500; }
+    .flow-bars { display: flex; gap: 4px; height: 30px; margin-top: 11px; }
+    .flow-bars span { flex: var(--w); background: var(--c); border-radius: 999px; }
+    .receipt-facts { display: flex; gap: 28px; margin-top: 16px; color: #56645b; font-size: 9px; }
+    .receipt-facts span::before { content: "✓"; margin-right: 6px; color: #68a278; }
+    .receipt-note {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 22px;
+      padding: 16px 18px;
+      background: #eaf5d3;
+      border-radius: 20px;
+    }
+    .receipt-note-icon { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 auto; background: var(--lime); border-radius: 50%; color: #637940; font-weight: 800; }
+    .receipt-note-copy { min-width: 0; }
+    .receipt-note strong { display: block; color: #4d6241; font-size: 10.5px; }
+    .receipt-note span { display: block; margin-top: 3px; color: #788a68; font-size: 9px; }
+    .receipt-note button { margin-left: auto; min-width: 130px; height: 40px; color: #fff; background: #17221c; border: 0; border-radius: 13px; font-size: 9.5px; font-weight: 700; }
+    .receipt-footer { display: flex; justify-content: space-between; margin-top: 24px; color: #8b9890; font-size: 8.5px; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      color: #f1f6f2;
+      background: #17221c;
+      border-radius: 13px;
+      box-shadow: 0 15px 40px rgba(0,0,0,.24);
+      font-size: 10px;
+      opacity: 0;
+      transform: translate(-50%, 12px);
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast::before { content: ""; width: 7px; height: 7px; background: var(--lime); border-radius: 50%; }
+
+    @media (max-width: 1180px) {
+      .viewport { padding: 22px; }
+      .workspace { padding: 22px; }
+      .dashboard-top { grid-template-columns: minmax(0, 1.35fr) minmax(330px, .9fr); }
+      .dashboard-bottom { grid-template-columns: 1fr 1fr; }
+      .unheard-card { grid-column: 1 / -1; }
+      .idea-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .unheard-cta { max-width: none; margin-left: 0; }
+    }
+    @media (max-width: 900px) {
+      .viewport { padding: 0; }
+      .app { grid-template-columns: 1fr; min-height: 100vh; border-radius: 0; border: 0; }
+      .rail { display: none; }
+      .workspace { padding: 16px; }
+      .dashboard-top, .dashboard-bottom { grid-template-columns: 1fr; }
+      .unheard-card { grid-column: auto; }
+      .idea-list { grid-template-columns: 1fr; }
+      .hero { align-items: flex-start; }
+      .health-badge { display: none; }
+      .topbar { flex-wrap: wrap; }
+      .live-pill { min-width: 0; }
+      .status-time, .status-sep, .date-label { display: none; }
+      .receipt-grid { grid-template-columns: 1fr; }
+      .receipt { padding: 28px 22px; }
+    }
+    @media (max-width: 620px) {
+      .workspace { padding: 10px; }
+      .topbar { gap: 8px; padding: 10px; }
+      .meeting-name { font-size: 12px; }
+      .icon-btn { width: 42px; height: 42px; }
+      .end-btn { min-width: 96px; height: 42px; padding: 0 14px; }
+      .hero { padding: 24px 2px 18px; }
+      .weather-body { grid-template-columns: 1fr; }
+      .metric-grid { grid-template-columns: 1fr 1fr; }
+      .host-actions { flex-direction: column; }
+      .host-actions button { width: 100%; }
+      .privacy-strip { padding: 10px 13px; align-items: flex-start; }
+      .privacy-strip .strip-spacer, .receipt-link { display: none; }
+      .receipt-layer { padding: 10px; }
+      .receipt h2 { font-size: 28px; }
+      .receipt-scan { grid-template-columns: 1fr; }
+      .mini-gauge { margin: 0 auto; }
+      .receipt-facts { flex-direction: column; gap: 7px; }
+      .receipt-note { flex-wrap: wrap; }
+      .receipt-note button { width: 100%; margin: 4px 0 0; }
+      .sheet-layer { padding: 8px; align-items: end; justify-items: stretch; }
+      .sheet-panel { width: 100%; height: min(88vh, 760px); border-radius: 24px; padding: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport">
+    <main class="app" aria-label="会议发言交通管制实时面板">
+      <aside class="rail" aria-label="主导航">
+        <div class="brand" aria-label="Meeting Air Traffic">+</div>
+        <nav class="rail-nav">
+          <button class="rail-btn active" data-label="实时会议" data-help="查看当前会议的参与流动、提醒与未听见区。" aria-label="实时会议，显示文字说明" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9h16M4 15h16M8 4v16M16 4v16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+          <button class="rail-btn" data-label="会议列表" data-help="查看进行中与已结束的会议；本原型只展示当前会议入口。" aria-label="会议列表，显示文字说明" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 7h12M6 12h9M6 17h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+          <button class="rail-btn" data-label="参与度回执" data-help="会议结束后查看参与趋势；不包含会议内容或个人时长排名。" aria-label="参与度回执，显示文字说明" aria-expanded="false" id="railReceipt">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h10v18H7zM9.5 8h5M9.5 12h5M9.5 16h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="rail-btn" data-label="隐私说明" data-help="只保留匿名参与趋势，不保存内容，也不生成个人发言排名。" aria-label="隐私说明，显示文字说明" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v5l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+        </nav>
+        <div class="rail-tooltip" id="railTooltip" role="status" aria-live="polite">
+          <strong id="railTooltipTitle">实时会议</strong>
+          <span id="railTooltipCopy">查看当前会议的参与流动、提醒与未听见区。</span>
+        </div>
+        <div class="rail-spacer"></div>
+        <div class="rail-profile" aria-label="当前用户">M</div>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <div class="live-pill">
+            <span class="live-dot" aria-hidden="true"></span>
+            <div>
+              <span class="eyebrow">Live room</span>
+              <span class="meeting-name" id="meetingName">产品周会 · 8 人</span>
+            </div>
+          </div>
+          <span class="status-time" id="meetingTimer">42:08</span>
+          <span class="status-sep" aria-hidden="true"></span>
+          <span class="status-time date-label" title="由主持人创建会议时设定，并按时区自动换算">主持人设定 · <time id="meetingStart">16:00</time> 开始</span>
+          <div class="topbar-spacer"></div>
+          <button class="avatar-stack" id="participantsButton" aria-label="管理会议参与者" aria-haspopup="dialog" aria-expanded="false">
+            <span class="mini-avatar-group" id="topAvatars" aria-hidden="true"></span>
+            <span class="people-edit" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M7 17h3l7.5-7.5-2-2L8 15v2ZM15 6l3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </button>
+          <button class="icon-btn" id="themeToggle" aria-label="切换明暗模式" title="跟随系统 / 浅色 / 深色">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.7"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+          <button class="end-btn" id="endMeeting">结束会议</button>
+        </header>
+
+        <section class="hero">
+          <div class="hero-copy">
+            <span class="state-label">实时 · 温和提示</span>
+            <h1>会议发言交通管制</h1>
+          </div>
+          <div class="health-badge" aria-label="对话节奏健康">
+            <span class="health-icon">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 12 4 4 8-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div><strong>对话节奏健康</strong><small>没有公开个人发言时长</small></div>
+          </div>
+        </section>
+
+        <section class="dashboard-top">
+          <article class="card weather-card" aria-labelledby="weatherTitle">
+            <div class="card-head">
+              <div><h2 class="card-title" id="weatherTitle">对话天气</h2><p class="card-kicker">Conversation weather</p></div>
+              <button class="soft-tag" id="statusTag" aria-expanded="false">均衡流动</button>
+            </div>
+            <div class="status-help" id="statusHelp">
+              <strong>系统如何判断“对话天气”</strong>
+              <p>参与流动 = 已发声比例 × 40% + 匿名轮次均衡度 × 35% + 短回合占比 × 25%。每次有人进出会或产生新发言，数值都会重新计算。</p>
+              <div class="status-scale">
+                <span>78–100：均衡流动</span>
+                <span>60–77：正在流动</span>
+                <span>40–59：需要留白</span>
+                <span>0–39：刚刚起飞</span>
+              </div>
+              <p>这是过程提示，不是对个人的评价或绩效判断。</p>
+            </div>
+            <div class="weather-body">
+              <div class="gauge-wrap">
+                <div class="gauge" role="img" aria-label="参与流动百分之七十二，温和且开放">
+                  <div class="gauge-content">
+                    <span class="gauge-value" id="flowValue">72%</span>
+                    <span class="gauge-label">参与流动</span>
+                    <span class="gauge-state" id="flowState">温和且开放</span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div class="metric-grid">
+                  <div class="metric"><span class="metric-label">已发声</span><div class="metric-foot"><div><span class="metric-value" id="spokenCount">6</span><span class="metric-unit">/ <span id="activeTotal">8</span> 人</span></div><span class="metric-symbol">✓</span></div></div>
+                  <div class="metric"><span class="metric-label">在聆听</span><div class="metric-foot"><div><span class="metric-value" id="listeningCount">2</span><span class="metric-unit">人</span></div><span class="metric-symbol">＋</span></div></div>
+                  <div class="metric"><span class="metric-label">对话转场</span><div class="metric-foot"><div><span class="metric-value" id="turnCount">18</span><span class="metric-unit">次</span></div><span class="metric-symbol">↗</span></div></div>
+                  <div class="metric"><span class="metric-label">最长连续发言</span><div class="metric-foot"><div><span class="metric-value" id="longestTurn">5:20</span><span class="metric-unit">min</span></div><span class="metric-symbol" style="color:var(--peach);background:var(--peach-soft)">·</span></div></div>
+                </div>
+                <div class="rhythm-label"><span>近 20 分钟 · 匿名发言节奏</span><button class="inline-action" id="simulateTurn">演示新发言</button></div>
+                <div class="rhythm" aria-label="匿名发言节奏条">
+                  <span style="--flex:1.1;--color:var(--mint)"></span>
+                  <span style="--flex:1.7;--color:var(--lime)"></span>
+                  <span style="--flex:.8;--color:var(--peach)"></span>
+                  <span style="--flex:1.4;--color:color-mix(in srgb,var(--mint) 75%,var(--blue) 25%)"></span>
+                  <span style="--flex:2.3;--color:color-mix(in srgb,var(--lime) 75%,var(--mint) 25%)"></span>
+                  <span style="--flex:1;--color:var(--blue)"></span>
+                  <span style="--flex:1.1;--color:color-mix(in srgb,var(--peach) 80%,var(--lime) 20%)"></span>
+                </div>
+                <p class="rhythm-note">不是排名，也不与姓名关联</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card host-card" id="hostCard" aria-labelledby="hostTitle">
+            <div class="host-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="host-content" id="hostContent">
+              <span class="host-label">主持人提醒</span>
+              <h2 id="hostTitle">留一点空隙给还没被听见的想法。</h2>
+              <p>有人连续发言超过 5 分钟。</p>
+              <span class="privacy-chip">系统不显示姓名与个人时长</span>
+              <div class="host-actions">
+                <button class="host-primary" id="cuePrimary">发出温和提醒</button>
+                <button class="host-secondary" id="cueSecondary">再观察一会儿</button>
+              </div>
+              <div class="host-foot">温和提示会匿名送到主持人的屏幕</div>
+            </div>
+            <div class="cue-resolved" id="cueResolved">
+              <div class="cue-resolved-inner">
+                <div class="cue-resolved-icon">✓</div>
+                <h2 id="cueResolvedTitle">已留出一点空间</h2>
+                <p id="cueResolvedCopy">提醒已匿名送达。不会记录谁说了多久。</p>
+                <button class="host-secondary" id="cueReset">恢复提醒</button>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="dashboard-bottom">
+          <article class="card room-card" aria-labelledby="roomTitle">
+            <div class="card-head">
+              <div><h2 class="card-title" id="roomTitle">房间里的人</h2><p class="card-kicker">In the room</p></div>
+              <span class="room-sub">仅显示在场状态</span>
+            </div>
+            <div class="people-grid">
+              <div class="person"><span class="avatar" style="--gradient:linear-gradient(145deg,#9bc8ff,#6e91d9)"></span><div class="person-copy"><strong>Maya</strong><span>在聆听</span></div><span class="presence"></span></div>
+              <div class="person"><span class="avatar" style="--gradient:linear-gradient(145deg,#f5c3a0,#d88773)"></span><div class="person-copy"><strong>Chen</strong><span>已发声</span></div><span class="presence"></span></div>
+              <div class="person"><span class="avatar" style="--gradient:linear-gradient(145deg,#e0f599,#93c86b)"></span><div class="person-copy"><strong>Noor</strong><span>想补充</span></div><span class="presence has-idea"></span></div>
+              <div class="person"><span class="avatar" style="--gradient:linear-gradient(145deg,#e9bdf7,#a47bc7)"></span><div class="person-copy"><strong>Theo</strong><span>已发声</span></div><span class="presence"></span></div>
+              <div class="person"><span class="avatar" style="--gradient:linear-gradient(145deg,#b2ecdf,#5ab2a2)"></span><div class="person-copy"><strong>June</strong><span>在聆听</span></div><span class="presence quiet"></span></div>
+              <div class="person"><span class="avatar" style="--gradient:linear-gradient(145deg,#ffdc8d,#d8a94e)"></span><div class="person-copy"><strong>Sam</strong><span>已发声</span></div><span class="presence"></span></div>
+              <div class="person"><span class="avatar" style="--gradient:linear-gradient(145deg,#c7caff,#858bd7)"></span><div class="person-copy"><strong>Ada</strong><span>已发声</span></div><span class="presence"></span></div>
+              <div class="person"><span class="avatar" style="--gradient:linear-gradient(145deg,#ffcfda,#d37d9b)"></span><div class="person-copy"><strong>Lin</strong><span>在聆听</span></div><span class="presence quiet"></span></div>
+            </div>
+            <div class="room-note">头像只用于确认在场，不用于绩效或排名</div>
+          </article>
+
+          <article class="card floor-card" aria-labelledby="floorTitle">
+            <div class="floor-content">
+              <p class="card-kicker">Open floor</p>
+              <h2 id="floorTitle">让下一轮更容易进入。</h2>
+              <p>随机让出一段安静时间，不点名、不催促。</p>
+              <button class="floor-primary" id="floorPrimary">让出 40 秒</button>
+              <button class="floor-secondary" id="floorSecondary">保持安静观察</button>
+            </div>
+          </article>
+
+          <article class="card unheard-card" aria-labelledby="unheardTitle">
+            <div class="card-head">
+              <div><h2 class="card-title" id="unheardTitle">未听见区</h2><p class="card-kicker">Unheard ideas</p></div>
+              <div class="unheard-head-actions">
+                <span class="count-tag" id="ideaCount">3 条</span>
+                <button class="add-idea-btn" id="addIdeaTop" aria-label="添加想法" title="添加想法">＋</button>
+              </div>
+            </div>
+            <div class="idea-list" id="ideaList" aria-live="polite">
+            </div>
+            <button class="unheard-cta" id="addIdeaButton">＋ 添加想法</button>
+          </article>
+        </section>
+
+        <footer class="privacy-strip">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 10 7-5 7 5v7c0 3-4 4-7 4s-7-1-7-4v-7Z" stroke="currentColor" stroke-width="1.5"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>只保留参与流动，不保存会议内容、身份绑定或个人发言时长。</span>
+          <span class="strip-spacer"></span>
+          <button class="receipt-link" id="receiptLink">结束后生成参与度回执</button>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <div class="sheet-layer" id="peopleLayer" aria-hidden="true">
+    <section class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="peopleTitle">
+      <div class="sheet-head">
+        <div><h2 id="peopleTitle">管理参会人员</h2><p>参会者可以随时加入或离开，人数会实时更新。</p></div>
+        <button class="sheet-close" data-close-layer="peopleLayer" aria-label="关闭参会人员管理">×</button>
+      </div>
+      <div class="participant-summary">
+        <span id="peopleActiveSummary">8 人在会</span>
+        <span id="peopleSpokenSummary">6 人已发声</span>
+      </div>
+      <div class="participant-list" id="participantList"></div>
+      <form class="participant-form" id="participantForm">
+        <input class="field" id="participantName" name="participantName" maxlength="18" required placeholder="输入姓名，邀请进入会议">
+        <button type="submit">加入会议</button>
+      </form>
+      <p class="drawer-note">加入或离开会立即重算参会人数、已发声比例和对话天气。离开者不会保留可识别的发言数据。</p>
+    </section>
+  </div>
+
+  <div class="sheet-layer" id="ideaLayer" aria-hidden="true">
+    <section class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ideaFormTitle">
+      <div class="sheet-head">
+        <div><h2 id="ideaFormTitle">添加未听见的想法</h2><p>面板只显示一句话概括，点击后可查看完整描述。</p></div>
+        <button class="sheet-close" data-close-layer="ideaLayer" aria-label="关闭添加想法">×</button>
+      </div>
+      <form class="idea-form" id="ideaForm">
+        <div class="form-group">
+          <label for="ideaSummary">一句话概括</label>
+          <textarea class="field" id="ideaSummary" name="summary" maxlength="48" required placeholder="例如：先验证最小闭环，再讨论扩展。"></textarea>
+          <small><span id="summaryCount">0</span>/48 字 · 会显示在未听见区</small>
+        </div>
+        <div class="form-group">
+          <label for="ideaDetail">具体想法</label>
+          <textarea class="field" id="ideaDetail" name="detail" maxlength="500" required placeholder="补充背景、例子或希望团队讨论的具体内容。"></textarea>
+          <small><span id="detailCount">0</span>/500 字 · 点击想法箭头后展开</small>
+        </div>
+        <div class="idea-form-actions">
+          <button class="cancel-btn" type="button" data-close-layer="ideaLayer">取消</button>
+          <button class="submit-btn" type="submit">发布想法</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="receipt-layer" id="receiptLayer" aria-hidden="true">
+    <article class="receipt" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+      <button class="receipt-close" id="receiptClose" aria-label="关闭参与度回执">×</button>
+      <div class="receipt-head">
+        <span class="receipt-kicker">会议已结束</span>
+        <h2 id="receiptTitle">参与度回执</h2>
+        <div class="receipt-sub">PARTICIPATION RECEIPT · 42 MIN</div>
+        <p class="receipt-meta" id="receiptMeta">本周产品周会 · 8 位参与者<span id="receiptDateRange">2026 年 11 月 28 日 · 16:00–16:42</span></p>
+      </div>
+      <div class="receipt-rule"></div>
+      <div class="receipt-grid">
+        <section class="receipt-card">
+          <h3>这次会议，声音更分散了</h3>
+          <p class="subtle">Amplitude of voices, not identities</p>
+          <div class="receipt-scan">
+            <div class="mini-gauge"><div class="mini-gauge-content"><strong id="receiptFlowValue">74%</strong><span>参与流动</span></div></div>
+            <div class="receipt-legend">
+              <span><i style="--dot:var(--mint)"></i><b id="receiptSpokenText" style="font-weight:inherit">6 位发声</b></span>
+              <span><i style="--dot:var(--lime)"></i>3 条想法回流</span>
+              <span><i style="--dot:var(--peach)"></i>1 次温和提醒</span>
+              <div class="receipt-chip">比上次多 12% 的想法被听见</div>
+            </div>
+          </div>
+        </section>
+        <section class="receipt-card weather-receipt">
+          <p class="subtle">MEETING WEATHER</p>
+          <h3>平稳降落</h3>
+          <p class="subtle">对话有停顿，也有让位。</p>
+          <div class="receipt-quote"><strong>“先验证最小闭环。”</strong><span>这条想法后来获得了 1 分 40 秒时间。</span></div>
+        </section>
+      </div>
+      <div class="flow-title"><span>参与流动 · 匿名</span><small>不记录姓名</small></div>
+      <div class="flow-bars" aria-label="匿名参与流动">
+        <span style="--w:1.5;--c:var(--mint)"></span>
+        <span style="--w:2.1;--c:var(--lime)"></span>
+        <span style="--w:1.2;--c:var(--peach)"></span>
+        <span style="--w:1.7;--c:color-mix(in srgb,var(--mint) 75%,var(--blue) 25%)"></span>
+        <span style="--w:1.8;--c:color-mix(in srgb,var(--lime) 75%,var(--mint) 25%)"></span>
+      </div>
+      <div class="receipt-facts"><span>3 个未听见的想法得到了再次讨论</span><span>6 / 8 位参与者进入了对话</span></div>
+      <div class="receipt-note">
+        <span class="receipt-note-icon">✓</span>
+        <div class="receipt-note-copy"><strong>这是一张体验回执，不是会议纪要。</strong><span>没有任何发言内容离开本场会议；分享时只展示参与趋势。</span></div>
+        <button id="shareReceipt">私密分享回执</button>
+      </div>
+      <div class="receipt-footer"><span>Meeting Air Traffic · A quieter way to see the room.</span><span>RECEIPT</span></div>
+    </article>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const root = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const toast = document.getElementById('toast');
+    const cueContent = document.getElementById('hostContent');
+    const cueResolved = document.getElementById('cueResolved');
+    const receiptLayer = document.getElementById('receiptLayer');
+    const peopleLayer = document.getElementById('peopleLayer');
+    const ideaLayer = document.getElementById('ideaLayer');
+    const participantsButton = document.getElementById('participantsButton');
+    const railTooltip = document.getElementById('railTooltip');
+    let toastTimer;
+    let floorTimer;
+    let floorSeconds = 0;
+    let quietObserving = false;
+    let lastFocused;
+
+    const gradients = [
+      'linear-gradient(145deg,#9bc8ff,#6e91d9)',
+      'linear-gradient(145deg,#f5c3a0,#d88773)',
+      'linear-gradient(145deg,#e0f599,#93c86b)',
+      'linear-gradient(145deg,#e9bdf7,#a47bc7)',
+      'linear-gradient(145deg,#b2ecdf,#5ab2a2)',
+      'linear-gradient(145deg,#ffdc8d,#d8a94e)',
+      'linear-gradient(145deg,#c7caff,#858bd7)',
+      'linear-gradient(145deg,#ffcfda,#d37d9b)',
+      'linear-gradient(145deg,#b8dcff,#729fc9)',
+      'linear-gradient(145deg,#cbeaa0,#88b96e)'
+    ];
+
+    const meeting = {
+      start: new Date(Date.now() - (42 * 60 + 8) * 1000),
+      elapsedSeconds: 42 * 60 + 8,
+      transitions: 18,
+      longestTurnSeconds: 5 * 60 + 20,
+      turnEvenness: 0.78,
+      reminderAccepted: false,
+      participants: [
+        { id: 'maya', name: 'Maya', active: true, spoken: true, intent: 'listening', gradient: gradients[0] },
+        { id: 'chen', name: 'Chen', active: true, spoken: true, intent: 'spoken', gradient: gradients[1] },
+        { id: 'noor', name: 'Noor', active: true, spoken: false, intent: '想补充', gradient: gradients[2] },
+        { id: 'theo', name: 'Theo', active: true, spoken: true, intent: 'spoken', gradient: gradients[3] },
+        { id: 'june', name: 'June', active: true, spoken: false, intent: '在聆听', gradient: gradients[4] },
+        { id: 'sam', name: 'Sam', active: true, spoken: true, intent: 'spoken', gradient: gradients[5] },
+        { id: 'ada', name: 'Ada', active: true, spoken: true, intent: 'spoken', gradient: gradients[6] },
+        { id: 'lin', name: 'Lin', active: true, spoken: true, intent: 'spoken', gradient: gradients[7] }
+      ]
+    };
+
+    let ideas = [
+      {
+        id: 'seed-1',
+        summary: '先验证最小闭环，再讨论扩展。',
+        detail: '建议先用一个真实场景验证从提出想法到收集反馈的完整闭环，再讨论自动化、数据看板和权限扩展。这样可以更早发现使用门槛。',
+        source: '匿名参与者 · 第 14 分钟',
+        given: false,
+        open: false,
+        tone: 'lime'
+      },
+      {
+        id: 'seed-2',
+        summary: '把反馈放进每周的固定仪式。',
+        detail: '每次会议结束前预留五分钟，把本周收集到的反馈按主题归类，并明确下一周由谁跟进。反馈不需要绑定具体发言人。',
+        source: '匿名参与者 · 第 22 分钟',
+        given: false,
+        open: false,
+        tone: 'blue'
+      },
+      {
+        id: 'seed-3',
+        summary: '新人可能需要更少的背景信息。',
+        detail: '第一次参加产品周会的人可能不了解前几轮讨论。建议在会议顶部放一段两句话的背景摘要，避免新人因为信息不足而不敢开口。',
+        source: '匿名参与者 · 第 31 分钟',
+        given: false,
+        open: false,
+        tone: 'peach'
+      }
+    ];
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message) {
+      clearTimeout(toastTimer);
+      toast.textContent = message;
+      toast.classList.add('show');
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    function applyTheme(mode) {
+      root.dataset.theme = mode;
+      localStorage.setItem('mat-theme', mode);
+      const names = { auto: '跟随系统', light: '浅色模式', dark: '深色模式' };
+      themeToggle.title = names[mode];
+      themeToggle.setAttribute('aria-label', `当前${names[mode]}，点击切换`);
+    }
+
+    const savedTheme = localStorage.getItem('mat-theme') || 'auto';
+    applyTheme(savedTheme);
+    themeToggle.addEventListener('click', () => {
+      const modes = ['auto', 'light', 'dark'];
+      const next = modes[(modes.indexOf(root.dataset.theme) + 1) % modes.length];
+      applyTheme(next);
+      showToast(`已切换为${next === 'auto' ? '跟随系统' : next === 'light' ? '浅色模式' : '深色模式'}`);
+    });
+
+    function formatTime(date) {
+      return new Intl.DateTimeFormat('zh-CN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).format(date);
+    }
+
+    function formatDuration(totalSeconds) {
+      const safeSeconds = Math.max(0, Math.round(totalSeconds));
+      return `${String(Math.floor(safeSeconds / 60)).padStart(2, '0')}:${String(safeSeconds % 60).padStart(2, '0')}`;
+    }
+
+    function setMeetingTimes() {
+      document.getElementById('meetingStart').textContent = formatTime(meeting.start);
+      document.getElementById('meetingStart').closest('span').title =
+        `由主持人设定；按系统时区显示为 ${formatTime(meeting.start)}`;
+    }
+    setMeetingTimes();
+
+    setInterval(() => {
+      meeting.elapsedSeconds += 1;
+      document.getElementById('meetingTimer').textContent = formatDuration(meeting.elapsedSeconds);
+    }, 1000);
+
+    function renderTopAvatars() {
+      const container = document.getElementById('topAvatars');
+      const active = meeting.participants.filter(person => person.active);
+      container.innerHTML = active
+        .slice(0, 3)
+        .map(person => `<span class="mini-avatar" style="background:${person.gradient}">${escapeHtml(person.name.charAt(0).toUpperCase())}</span>`)
+        .join('');
+      if (active.length > 3) {
+        container.innerHTML += `<span class="mini-avatar">+${active.length - 3}</span>`;
+      }
+      participantsButton.setAttribute(
+        'aria-label',
+        `管理会议参与者，当前 ${active.length} 人在会，${active.filter(person => person.spoken).length} 人已发声`
+      );
+    }
+
+    function renderRoom() {
+      const active = meeting.participants.filter(person => person.active);
+      document.querySelector('.people-grid').innerHTML = active.map(person => {
+        const status = person.spoken ? '已发声' : person.intent;
+        const presenceClass = person.intent === '想补充' ? 'has-idea' : (!person.spoken ? 'quiet' : '');
+        return `<div class="person">
+          <span class="avatar" style="--gradient:${person.gradient}"></span>
+          <div class="person-copy"><strong>${escapeHtml(person.name)}</strong><span>${escapeHtml(status)}</span></div>
+          <span class="presence ${presenceClass}"></span>
+        </div>`;
+      }).join('') || '<p class="drawer-note">当前没有在会人员，可从会议参与者列表邀请加入。</p>';
+    }
+
+    function renderParticipantDrawer() {
+      const active = meeting.participants.filter(person => person.active);
+      document.getElementById('peopleActiveSummary').textContent = `${active.length} 人在会`;
+      document.getElementById('peopleSpokenSummary').textContent = `${active.filter(person => person.spoken).length} 人已发声`;
+      const list = document.getElementById('participantList');
+      list.innerHTML = meeting.participants.map(person => {
+        const stateText = !person.active ? '已离开' : person.spoken ? '已发声' : person.intent;
+        return `<div class="participant-row ${person.active ? '' : 'is-away'}">
+          <span class="avatar" style="--gradient:${person.gradient}"></span>
+          <div><strong>${escapeHtml(person.name)}</strong><small>${escapeHtml(stateText)}</small></div>
+          <button class="participant-toggle ${person.active ? 'leave' : ''}" data-person-id="${person.id}" data-person-action="${person.active ? 'leave' : 'join'}">${person.active ? '离开' : '重新加入'}</button>
+        </div>`;
+      }).join('');
+    }
+
+    function computeFlow() {
+      const active = meeting.participants.filter(person => person.active);
+      const spoken = active.filter(person => person.spoken).length;
+      const spokenRatio = active.length ? spoken / active.length : 0;
+      const brevity = Math.max(0.2, Math.min(1, 1 - meeting.longestTurnSeconds / 900));
+      const score = active.length
+        ? Math.round(spokenRatio * 40 + meeting.turnEvenness * 35 + brevity * 25)
+        : 0;
+      let label = '刚刚起飞';
+      let state = '等待更多对话';
+      if (score >= 78) {
+        label = '均衡流动';
+        state = '温和且开放';
+      } else if (score >= 60) {
+        label = '正在流动';
+        state = '正在汇入';
+      } else if (score >= 40) {
+        label = '需要留白';
+        state = '留一点空隙';
+      }
+      return { active, spoken, score, label, state };
+    }
+
+    function recalculateMetrics() {
+      const flow = computeFlow();
+      const listening = Math.max(0, flow.active.length - flow.spoken);
+      document.getElementById('flowValue').textContent = `${flow.score}%`;
+      document.getElementById('flowState').textContent = flow.state;
+      document.getElementById('statusTag').textContent = flow.label;
+      document.getElementById('spokenCount').textContent = flow.spoken;
+      document.getElementById('activeTotal').textContent = flow.active.length;
+      document.getElementById('listeningCount').textContent = listening;
+      document.getElementById('turnCount').textContent = meeting.transitions;
+      document.getElementById('longestTurn').textContent = formatDuration(meeting.longestTurnSeconds);
+      document.getElementById('meetingName').textContent = `产品周会 · ${flow.active.length} 人`;
+
+      const gauge = document.querySelector('.gauge');
+      const primary = Math.round(flow.score * 0.63);
+      const secondary = Math.round(flow.score * 0.22);
+      gauge.style.background = `conic-gradient(
+        var(--mint) 0 ${primary}%,
+        var(--lime) ${primary}% ${primary + secondary}%,
+        var(--peach) ${primary + secondary}% ${flow.score}%,
+        color-mix(in srgb, var(--line) 80%, transparent) ${flow.score}% 100%
+      )`;
+      document.querySelector('.gauge').setAttribute(
+        'aria-label',
+        `参与流动百分之 ${flow.score}，当前状态 ${flow.label}`
+      );
+      renderParticipantDrawer();
+    }
+
+    function refreshMeetingView() {
+      renderTopAvatars();
+      renderRoom();
+      recalculateMetrics();
+    }
+
+    function resolveCue(kind) {
+      cueContent.style.display = 'none';
+      cueResolved.style.display = 'flex';
+      if (kind === 'observe') {
+        document.getElementById('cueResolvedTitle').textContent = '先保持观察';
+        document.getElementById('cueResolvedCopy').textContent = '已记录“再观察一会儿”，不会形成个人标记。';
+        showToast('继续温和观察对话节奏');
+      } else {
+        document.getElementById('cueResolvedTitle').textContent = '已留出一点空间';
+        document.getElementById('cueResolvedCopy').textContent = '提醒已匿名送达。不会记录谁说了多久。';
+        meeting.reminderAccepted = true;
+        showToast('温和提醒已匿名送达');
+      }
+    }
+    document.getElementById('cuePrimary').addEventListener('click', () => resolveCue('remind'));
+    document.getElementById('cueSecondary').addEventListener('click', () => resolveCue('observe'));
+    document.getElementById('cueReset').addEventListener('click', () => {
+      cueResolved.style.display = 'none';
+      cueContent.style.display = 'block';
+      showToast('主持人提醒已恢复');
+    });
+
+    function ideaTone(tone) {
+      if (tone === 'blue') return ['var(--blue-soft)', '#608ab9'];
+      if (tone === 'peach') return ['var(--peach-soft)', '#b67a47'];
+      return ['var(--lime-soft)', '#829848'];
+    }
+
+    function renderIdeas() {
+      const list = document.getElementById('ideaList');
+      document.getElementById('ideaCount').textContent = `${ideas.length} 条`;
+      list.innerHTML = ideas.map(idea => {
+        const [bg, ink] = ideaTone(idea.tone);
+        const stateText = idea.given ? '已获得 60 秒 · 正在回到讨论' : idea.source;
+        return `<article class="idea ${idea.given ? 'given' : ''} ${idea.open ? 'open' : ''}" data-idea-id="${idea.id}">
+          <button class="idea-summary" aria-expanded="${idea.open}" aria-label="${idea.open ? '收起' : '展开'}：${escapeHtml(idea.summary)}">
+            <span class="idea-icon" style="--idea-bg:${bg};--idea-ink:${ink}">＋</span>
+            <div><strong>${escapeHtml(idea.summary)}</strong><small>${escapeHtml(stateText)}</small></div>
+            <span class="idea-arrow" aria-hidden="true">›</span>
+          </button>
+          <div class="idea-detail">
+            <p>${escapeHtml(idea.detail)}</p>
+            <div class="idea-detail-actions">
+              <button class="give-time" data-give-time="${idea.id}" ${idea.given ? 'disabled' : ''}>${idea.given ? '已让出 60 秒' : '让出 60 秒'}</button>
+              <span>其他参会者可以看到完整想法</span>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    document.getElementById('ideaList').addEventListener('click', event => {
+      const summary = event.target.closest('.idea-summary');
+      const giveTime = event.target.closest('[data-give-time]');
+      if (summary) {
+        const idea = ideas.find(item => item.id === summary.closest('.idea').dataset.ideaId);
+        if (idea) {
+          idea.open = !idea.open;
+          renderIdeas();
+        }
+      } else if (giveTime) {
+        const idea = ideas.find(item => item.id === giveTime.dataset.giveTime);
+        if (idea && !idea.given) {
+          idea.given = true;
+          idea.open = true;
+          renderIdeas();
+          showToast('已为这条想法让出 60 秒');
+        }
+      }
+    });
+    renderIdeas();
+
+    function openLayer(layer, trigger) {
+      lastFocused = trigger || document.activeElement;
+      layer.classList.add('open');
+      layer.setAttribute('aria-hidden', 'false');
+      trigger?.setAttribute('aria-expanded', 'true');
+      const focusTarget = layer.querySelector('input, textarea, .sheet-close');
+      focusTarget?.focus();
+    }
+
+    function closeLayer(layer) {
+      layer.classList.remove('open');
+      layer.setAttribute('aria-hidden', 'true');
+      if (layer === peopleLayer) participantsButton.setAttribute('aria-expanded', 'false');
+      if (lastFocused) lastFocused.focus();
+    }
+
+    participantsButton.addEventListener('click', () => {
+      renderParticipantDrawer();
+      openLayer(peopleLayer, participantsButton);
+    });
+    document.querySelectorAll('[data-close-layer]').forEach(button => {
+      button.addEventListener('click', () => closeLayer(document.getElementById(button.dataset.closeLayer)));
+    });
+
+    document.getElementById('participantList').addEventListener('click', event => {
+      const button = event.target.closest('[data-person-id]');
+      if (!button) return;
+      const person = meeting.participants.find(item => item.id === button.dataset.personId);
+      if (!person) return;
+      person.active = button.dataset.personAction === 'join';
+      refreshMeetingView();
+      showToast(`${person.name} ${person.active ? '已加入会议' : '已离开会议'}`);
+    });
+
+    document.getElementById('participantForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const input = document.getElementById('participantName');
+      const name = input.value.trim();
+      if (!name) return;
+      meeting.participants.push({
+        id: `person-${Date.now()}`,
+        name,
+        active: true,
+        spoken: false,
+        intent: '新加入',
+        gradient: gradients[meeting.participants.length % gradients.length]
+      });
+      input.value = '';
+      refreshMeetingView();
+      showToast(`${name} 已加入会议，参与比例已重新计算`);
+    });
+
+    function openIdeaComposer(trigger) {
+      openLayer(ideaLayer, trigger);
+      window.setTimeout(() => document.getElementById('ideaSummary').focus(), 40);
+    }
+    document.getElementById('addIdeaButton').addEventListener('click', event => openIdeaComposer(event.currentTarget));
+    document.getElementById('addIdeaTop').addEventListener('click', event => openIdeaComposer(event.currentTarget));
+
+    function updateIdeaCount(selector, target) {
+      const length = document.getElementById(target).value.length;
+      document.querySelector(selector).textContent = length;
+    }
+    document.getElementById('ideaSummary').addEventListener('input', () => updateIdeaCount('#summaryCount', 'ideaSummary'));
+    document.getElementById('ideaDetail').addEventListener('input', () => updateIdeaCount('#detailCount', 'ideaDetail'));
+
+    document.getElementById('ideaForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const summary = document.getElementById('ideaSummary').value.trim();
+      const detail = document.getElementById('ideaDetail').value.trim();
+      if (!summary || !detail) return;
+      ideas.unshift({
+        id: `idea-${Date.now()}`,
+        summary,
+        detail,
+        source: '匿名参与者 · 刚刚',
+        given: false,
+        open: false,
+        tone: ['lime', 'blue', 'peach'][ideas.length % 3]
+      });
+      event.currentTarget.reset();
+      document.getElementById('summaryCount').textContent = '0';
+      document.getElementById('detailCount').textContent = '0';
+      renderIdeas();
+      closeLayer(ideaLayer);
+      showToast('想法已加入未听见区，其他参会者可以展开查看');
+    });
+
+    document.getElementById('simulateTurn').addEventListener('click', () => {
+      const active = meeting.participants.filter(person => person.active);
+      const nextSpeaker = active.find(person => !person.spoken) || active[Math.floor(Math.random() * active.length)];
+      if (!nextSpeaker) {
+        showToast('当前没有在会人员，请先邀请参会者');
+        return;
+      }
+      const wasNewVoice = !nextSpeaker.spoken;
+      nextSpeaker.spoken = true;
+      nextSpeaker.intent = 'spoken';
+      meeting.transitions += 1;
+      meeting.longestTurnSeconds = Math.max(2 * 60 + 15, meeting.longestTurnSeconds - 35);
+      meeting.turnEvenness = Math.min(0.94, meeting.turnEvenness + (wasNewVoice ? 0.04 : 0.015));
+      refreshMeetingView();
+      showToast(wasNewVoice ? '出现一位新的发声者，对话天气已重新计算' : '记录了一次新发言，指标已更新');
+    });
+
+    const floorPrimary = document.getElementById('floorPrimary');
+    function resetFloor() {
+      clearInterval(floorTimer);
+      floorTimer = null;
+      floorSeconds = 0;
+      floorPrimary.textContent = '让出 40 秒';
+      document.getElementById('floorSecondary').textContent = '保持安静观察';
+      quietObserving = false;
+    }
+    floorPrimary.addEventListener('click', () => {
+      if (floorTimer) {
+        resetFloor();
+        showToast('已结束安静时间');
+        return;
+      }
+      floorSeconds = 40;
+      floorPrimary.textContent = '安静时间 00:40';
+      showToast('开启 40 秒安静时间，不点名、不催促');
+      floorTimer = setInterval(() => {
+        floorSeconds -= 1;
+        floorPrimary.textContent = `安静时间 00:${String(floorSeconds).padStart(2, '0')}`;
+        if (floorSeconds <= 0) {
+          resetFloor();
+          showToast('安静时间结束，留一点空隙给新的声音');
+        }
+      }, 1000);
+    });
+    document.getElementById('floorSecondary').addEventListener('click', () => {
+      if (floorTimer) {
+        resetFloor();
+        showToast('已结束安静时间');
+      } else {
+        quietObserving = !quietObserving;
+        document.getElementById('floorSecondary').textContent = quietObserving
+          ? '安静观察中 · 再点恢复'
+          : '保持安静观察';
+        showToast(quietObserving ? '保持安静观察，不催促任何人' : '已恢复常规节奏');
+      }
+    });
+
+    function openReceipt() {
+      lastFocused = document.activeElement;
+      const flow = computeFlow();
+      const end = new Date(meeting.start.getTime() + meeting.elapsedSeconds * 1000);
+      const dateText = new Intl.DateTimeFormat('zh-CN', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      }).format(meeting.start);
+      const receiptMeta = document.getElementById('receiptMeta');
+      if (receiptMeta.firstChild?.nodeType === Node.TEXT_NODE) {
+        receiptMeta.firstChild.nodeValue = `本周产品周会 · ${flow.active.length} 位参与者`;
+      }
+      document.getElementById('receiptDateRange').textContent =
+        `${dateText} · ${formatTime(meeting.start)}–${formatTime(end)}`;
+      document.getElementById('receiptFlowValue').textContent = `${flow.score}%`;
+      document.getElementById('receiptSpokenText').textContent = `${flow.spoken} 位发声`;
+      receiptLayer.classList.add('open');
+      receiptLayer.setAttribute('aria-hidden', 'false');
+      document.getElementById('receiptClose').focus();
+    }
+    function closeReceipt() {
+      receiptLayer.classList.remove('open');
+      receiptLayer.setAttribute('aria-hidden', 'true');
+      if (lastFocused) lastFocused.focus();
+    }
+    document.getElementById('endMeeting').addEventListener('click', openReceipt);
+    document.getElementById('receiptLink').addEventListener('click', openReceipt);
+    document.getElementById('receiptClose').addEventListener('click', closeReceipt);
+    receiptLayer.addEventListener('click', event => {
+      if (event.target === receiptLayer) closeReceipt();
+    });
+    function showRailTooltip(button, pinned = false) {
+      if (!button) return;
+      document.querySelectorAll('.rail-btn').forEach(item => {
+        item.classList.toggle('active', item === button);
+        item.setAttribute('aria-expanded', item === button ? 'true' : 'false');
+      });
+      document.getElementById('railTooltipTitle').textContent = button.dataset.label;
+      document.getElementById('railTooltipCopy').textContent = button.dataset.help;
+      railTooltip.style.top = `${button.offsetTop}px`;
+      railTooltip.classList.add('show');
+      if (pinned) railTooltip.dataset.pinned = 'true';
+    }
+
+    document.querySelectorAll('.rail-btn').forEach(button => {
+      button.addEventListener('mouseenter', () => showRailTooltip(button));
+      button.addEventListener('focus', () => showRailTooltip(button));
+      button.addEventListener('mouseleave', () => {
+        if (railTooltip.dataset.pinned !== 'true' && !button.matches(':focus')) {
+          railTooltip.classList.remove('show');
+        }
+      });
+      button.addEventListener('blur', () => {
+        if (railTooltip.dataset.pinned !== 'true') railTooltip.classList.remove('show');
+      });
+      button.addEventListener('click', () => {
+        const isPinned = railTooltip.dataset.pinned === 'true' && button.classList.contains('active');
+        if (isPinned) {
+          railTooltip.dataset.pinned = 'false';
+          railTooltip.classList.remove('show');
+        } else {
+          showRailTooltip(button, true);
+        }
+      });
+    });
+
+    document.getElementById('statusTag').addEventListener('click', event => {
+      const isOpen = document.getElementById('statusHelp').classList.toggle('show');
+      event.currentTarget.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    document.addEventListener('click', event => {
+      if (!event.target.closest('#statusHelp') && !event.target.closest('#statusTag')) {
+        document.getElementById('statusHelp').classList.remove('show');
+        document.getElementById('statusTag').setAttribute('aria-expanded', 'false');
+      }
+      if (!event.target.closest('.rail') && !event.target.closest('#railTooltip')) {
+        railTooltip.dataset.pinned = 'false';
+        railTooltip.classList.remove('show');
+      }
+    });
+
+    document.querySelectorAll('.sheet-layer').forEach(layer => {
+      layer.addEventListener('click', event => {
+        if (event.target === layer) closeLayer(layer);
+      });
+    });
+
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      if (receiptLayer.classList.contains('open')) closeReceipt();
+      if (peopleLayer.classList.contains('open')) closeLayer(peopleLayer);
+      if (ideaLayer.classList.contains('open')) closeLayer(ideaLayer);
+      document.getElementById('statusHelp').classList.remove('show');
+      document.getElementById('statusTag').setAttribute('aria-expanded', 'false');
+      railTooltip.dataset.pinned = 'false';
+      railTooltip.classList.remove('show');
+    });
+
+    document.getElementById('shareReceipt').addEventListener('click', async () => {
+      const text = '本周产品周会的参与度回执：6/8 位参与者发声，3 个未听见的想法获得了再次讨论。只展示参与趋势，不保存会议内容。';
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('回执摘要已复制，可私密分享');
+      } catch {
+        showToast('已准备回执摘要，可截图私密分享');
+      }
+    });
+
+    refreshMeetingView();
+  </script>
+</body>
+</html>
